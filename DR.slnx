@@ -1,3 +1,14 @@
 <Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/DR.ServiceDefaults/DR.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/Catalog/">
+    <Project Path="src/Services/Catalog/DR.Catalog.Api/DR.Catalog.Api.csproj" />
+    <Project Path="src/Services/Catalog/DR.Catalog.Application/DR.Catalog.Application.csproj" />
+    <Project Path="src/Services/Catalog/DR.Catalog.Domain/DR.Catalog.Domain.csproj" />
+    <Project Path="src/Services/Catalog/DR.Catalog.Infrastructure/DR.Catalog.Infrastructure.csproj" />
+  </Folder>
   <Project Path="DR.AppHost/DR.AppHost.csproj" />
 </Solution>
