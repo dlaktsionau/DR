@@ -42,6 +42,8 @@ namespace DR.Catalog.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAtUtc", "Id");
+
                     b.ToTable("products", (string)null);
                 });
 #pragma warning restore 612, 618

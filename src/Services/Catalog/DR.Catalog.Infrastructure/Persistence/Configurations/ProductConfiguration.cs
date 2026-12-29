@@ -22,5 +22,11 @@ public sealed class ProductConfiguration
 
         builder.Property(x => x.CreatedAtUtc)
             .IsRequired();
+
+        builder.HasIndex(x => new
+        {
+            x.CreatedAtUtc,
+            x.Id
+        });
     }
 }
