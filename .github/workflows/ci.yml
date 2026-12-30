@@ -1,0 +1,41 @@
+name: DR CI
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore and security audit
+        run: dotnet restore DR.slnx -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
+
+      - name: Build
+        run: dotnet build DR.slnx --configuration Release --no-restore
+
+      - name: Unit Tests
+        run: dotnet test tests/Catalog/DR.Catalog.UnitTests --configuration Release --no-build
+
+      - name: Verify Docker
+        run: docker version
+
+      - name: Integration Tests
+        run: dotnet test tests/Catalog/DR.Catalog.IntegrationTests --configuration Release --no-build
