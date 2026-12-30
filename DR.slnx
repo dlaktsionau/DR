@@ -9,6 +9,7 @@
     <Project Path="src/Services/Catalog/DR.Catalog.Application/DR.Catalog.Application.csproj" />
     <Project Path="src/Services/Catalog/DR.Catalog.Domain/DR.Catalog.Domain.csproj" />
     <Project Path="src/Services/Catalog/DR.Catalog.Infrastructure/DR.Catalog.Infrastructure.csproj" />
+    <Project Path="src/Services/Catalog/DR.Catalog.Migrations/DR.Catalog.Migrations.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/Catalog/">

@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: catalog-migrate-0-1-0
+
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 180
+
+  template:
+    metadata:
+      labels:
+        app: catalog-migrations
+
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: migrations
+          image: dr-catalog-migrations:0.1.0
+          imagePullPolicy: Never
+
+          env:
+            - name: ConnectionStrings__catalogdb
+              valueFrom:
+                secretKeyRef:
+                  name: catalog-db-secret
+                  key: ConnectionStrings__catalogdb
