@@ -10,5 +10,10 @@
     <Project Path="src/Services/Catalog/DR.Catalog.Domain/DR.Catalog.Domain.csproj" />
     <Project Path="src/Services/Catalog/DR.Catalog.Infrastructure/DR.Catalog.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Catalog/">
+    <Project Path="tests/Catalog/DR.Catalog.IntegrationTests/DR.Catalog.IntegrationTests.csproj" />
+    <Project Path="tests/Catalog/DR.Catalog.UnitTests/DR.Catalog.UnitTests.csproj" />
+  </Folder>
   <Project Path="DR.AppHost/DR.AppHost.csproj" />
 </Solution>
