@@ -1,0 +1,11 @@
+.git
+.github
+.agents
+.claude
+**/.vs
+**/bin
+**/obj
+**/TestResults
+**/*.user
+**/.env*
+**/appsettings.Local.json
