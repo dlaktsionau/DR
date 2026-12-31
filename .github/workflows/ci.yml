@@ -34,6 +34,9 @@ jobs:
       - name: Unit Tests
         run: dotnet test tests/Catalog/DR.Catalog.UnitTests --configuration Release --no-build
 
+      - name: Stores Unit Tests
+        run: dotnet test tests/Stores/DR.Stores.UnitTests --configuration Release --no-build
+
       - name: Verify Docker
         run: docker version
 

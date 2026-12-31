@@ -11,10 +11,16 @@
     <Project Path="src/Services/Catalog/DR.Catalog.Infrastructure/DR.Catalog.Infrastructure.csproj" />
     <Project Path="src/Services/Catalog/DR.Catalog.Migrations/DR.Catalog.Migrations.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Stores/">
+    <Project Path="src/Services/Stores/DR.Stores.Domain/DR.Stores.Domain.csproj" />
+  </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/Catalog/">
     <Project Path="tests/Catalog/DR.Catalog.IntegrationTests/DR.Catalog.IntegrationTests.csproj" />
     <Project Path="tests/Catalog/DR.Catalog.UnitTests/DR.Catalog.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Stores/">
+    <Project Path="tests/Stores/DR.Stores.UnitTests/DR.Stores.UnitTests.csproj" />
   </Folder>
   <Project Path="DR.AppHost/DR.AppHost.csproj" />
 </Solution>
