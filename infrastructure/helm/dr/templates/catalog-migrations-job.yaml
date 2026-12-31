@@ -1,0 +1,44 @@
+{{- if .Values.catalog.enabled }}
+{{- if and .Release.IsInstall .Values.postgres.enabled }}
+{{- fail "Install PostgreSQL first with catalog.enabled=false, then enable Catalog using helm upgrade." }}
+{{- end }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-catalog-migrations
+
+  annotations:
+    {{- if .Values.postgres.enabled }}
+    "helm.sh/hook": pre-upgrade
+    {{- else }}
+    "helm.sh/hook": pre-install,pre-upgrade
+    {{- end }}
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation
+
+spec:
+  backoffLimit: {{ .Values.migrations.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migrations.activeDeadlineSeconds }}
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: catalog-migrations
+        app.kubernetes.io/instance: {{ .Release.Name }}
+
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: migrations
+
+          image: "{{ .Values.migrations.image.repository }}:{{ .Values.migrations.image.tag }}"
+          imagePullPolicy: {{ .Values.migrations.image.pullPolicy }}
+
+          env:
+            - name: ConnectionStrings__catalogdb
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.catalog.database.existingSecret }}
+                  key: ConnectionStrings__catalogdb
+{{- end }}

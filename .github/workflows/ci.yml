@@ -1,0 +1,99 @@
+name: DR CI
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore and security audit
+        run: dotnet restore DR.slnx -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
+
+      - name: Build
+        run: dotnet build DR.slnx --configuration Release --no-restore
+
+      - name: Unit Tests
+        run: dotnet test tests/Catalog/DR.Catalog.UnitTests --configuration Release --no-build
+
+      - name: Verify Docker
+        run: docker version
+
+      - name: Integration Tests
+        run: dotnet test tests/Catalog/DR.Catalog.IntegrationTests --configuration Release --no-build
+
+  publish-images:
+    needs: build-and-test
+    if: github.event_name == 'push'
+
+    name: Publish ${{ matrix.image }}
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: dr-catalog
+            dockerfile: src/Services/Catalog/DR.Catalog.Api/Dockerfile
+
+          - image: dr-catalog-migrations
+            dockerfile: src/Services/Catalog/DR.Catalog.Migrations/Dockerfile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Docker Buildx
+        run: |
+          docker buildx create --use --driver docker-container
+          docker buildx inspect --bootstrap
+
+      - name: Login to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Build and publish image
+        shell: bash
+        env:
+          IMAGE_NAME: ${{ matrix.image }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: |
+          REGISTRY="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          VERSION="$GITHUB_SHA"
+
+          docker buildx build \
+            --platform linux/amd64 \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --tag "$REGISTRY/$IMAGE_NAME:$VERSION" \
+            --file "$DOCKERFILE" \
+            --push .

@@ -1,0 +1,22 @@
+{{- if .Values.catalog.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-catalog
+
+  labels:
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/instance: {{ .Release.Name }}
+
+spec:
+  type: {{ .Values.catalog.service.type }}
+
+  selector:
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/instance: {{ .Release.Name }}
+
+  ports:
+    - name: http
+      port: {{ .Values.catalog.service.port }}
+      targetPort: http
+{{- end }}

@@ -1,0 +1,59 @@
+postgres:
+  enabled: true
+
+  image:
+    repository: postgres
+    tag: "18.6"
+    pullPolicy: IfNotPresent
+
+  database: catalogdb
+  username: postgres
+
+  persistence:
+    size: 1Gi
+    storageClassName: ""
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+catalog:
+  enabled: false
+
+  replicaCount: 2
+
+  image:
+    repository: ghcr.io/dlaktsionau/dr-catalog
+    tag: "a8abddcd7109b10584d54bf3a5ff509fdba8a821"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 8080
+
+  database:
+    existingSecret: catalog-db-secret
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  healthChecks:
+    enabled: true
+
+migrations:
+  image:
+    repository: ghcr.io/dlaktsionau/dr-catalog-migrations
+    tag: "a8abddcd7109b10584d54bf3a5ff509fdba8a821"
+    pullPolicy: IfNotPresent
+
+  backoffLimit: 2
+  activeDeadlineSeconds: 240
