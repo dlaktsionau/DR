@@ -39,10 +39,12 @@ jobs:
 
       - name: Integration Tests
         run: dotnet test tests/Catalog/DR.Catalog.IntegrationTests --configuration Release --no-build
+
   publish-images:
     needs: build-and-test
-
     if: github.event_name == 'push'
+
+    name: Publish ${{ matrix.image }}
 
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -51,11 +53,26 @@ jobs:
       contents: read
       packages: write
 
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: dr-catalog
+            dockerfile: src/Services/Catalog/DR.Catalog.Api/Dockerfile
+
+          - image: dr-catalog-migrations
+            dockerfile: src/Services/Catalog/DR.Catalog.Migrations/Dockerfile
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Setup Docker Buildx
+        run: |
+          docker buildx create --use --driver docker-container
+          docker buildx inspect --bootstrap
 
       - name: Login to GHCR
         env:
@@ -65,21 +82,18 @@ jobs:
             --username "$GITHUB_ACTOR" \
             --password-stdin
 
-      - name: Build and publish images
+      - name: Build and publish image
         shell: bash
+        env:
+          IMAGE_NAME: ${{ matrix.image }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
         run: |
           REGISTRY="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
           VERSION="$GITHUB_SHA"
 
-          docker build \
+          docker buildx build \
+            --platform linux/amd64 \
             --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
-            -t "$REGISTRY/dr-catalog:$VERSION" \
-            -f src/Services/Catalog/DR.Catalog.Api/Dockerfile .
-
-          docker build \
-            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
-            -t "$REGISTRY/dr-catalog-migrations:$VERSION" \
-            -f src/Services/Catalog/DR.Catalog.Migrations/Dockerfile .
-
-          docker push "$REGISTRY/dr-catalog:$VERSION"
-          docker push "$REGISTRY/dr-catalog-migrations:$VERSION"
+            --tag "$REGISTRY/$IMAGE_NAME:$VERSION" \
+            --file "$DOCKERFILE" \
+            --push .
